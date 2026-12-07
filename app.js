@@ -18,16 +18,18 @@
   // `real`: el premio de verdad (Spotify). Deben quedar uno al lado del otro.
   // Temas de color: green | red | cream | gold
   const PRIZES = [
-    { id: 'ipad',    lines: ['iPad'],               price: '$499',        icon: 'tablet', theme: 'green' },
-    { id: 'sephora', lines: ['Sephora', 'makeup'],  price: '$150',        icon: '💄',     theme: 'red'   },
-    { id: 'chicle',  lines: ['Un chicle'],          price: '$0.50',       icon: '🍬',     theme: 'cream' },
-    { id: 'spotify', lines: ['Spotify', 'Premium'], price: '$144',        icon: '🎧',     theme: 'green', real: true },
-    { id: 'mclaren', lines: ['McLaren', 'Senna'],   price: '$1,000,000',  icon: '🏎️',     theme: 'gold',  fake: true },
-    { id: 'iphone',  lines: ['iPhone', 'nuevo'],    price: '$1,199',      icon: '📱',     theme: 'red'   },
-    { id: 'bershka', lines: ['Ropa', 'Bershka'],    price: '$120',        icon: '👗',     theme: 'green' },
-    { id: 'sweet',   lines: ['Sweet and', 'Coffee'], price: '$5',         icon: '☕',     theme: 'cream' },
-    { id: 'lapiz',   lines: ['Lápiz', 'SquareNet'], price: '$1',          icon: '✏️',     theme: 'red'   },
+    { id: 'ipad',    lines: ['iPad'],                price: '$499',       img: 'img/ipad.jpg',    icon: 'tablet', theme: 'green' },
+    { id: 'sephora', lines: ['Sephora', 'makeup'],   price: '$150',       img: 'img/sephora.jpg', icon: '💄',     theme: 'red'   },
+    { id: 'chicle',  lines: ['Un chicle'],           price: '$0.50',      img: 'img/chicle.jpg',  icon: '🍬',     theme: 'cream' },
+    { id: 'spotify', lines: ['Spotify', 'Premium'],  price: '$144',       img: 'img/spotify.jpg', icon: '🎧',     theme: 'green', real: true },
+    { id: 'mclaren', lines: ['McLaren', 'Senna'],    price: '$1,000,000', img: 'img/mclaren.jpg', icon: '🏎️',     theme: 'gold',  fake: true },
+    { id: 'iphone',  lines: ['iPhone', 'nuevo'],     price: '$1,199',     img: 'img/iphone.jpg',  icon: '📱',     theme: 'red'   },
+    { id: 'bershka', lines: ['Ropa', 'Bershka'],     price: '$120',       img: 'img/bershka.jpg', icon: '👗',     theme: 'green' },
+    { id: 'sweet',   lines: ['Sweet and', 'Coffee'], price: '$5',         img: 'img/sweet.jpg',   icon: '☕',     theme: 'cream' },
+    { id: 'lapiz',   lines: ['Lápiz', 'SquareNet'],  price: '$1',         img: 'img/lapiz.jpg',   icon: '✏️',     theme: 'red'   },
   ];
+  // `img`: foto del premio (carpeta img/). Si no carga, se usa el emoji de `icon`.
+  // Opcional por premio: `focus: [x, y]` (0‑1) y `zoom` para encuadrar el círculo.
   /* ============================================= */
 
   const TAU = Math.PI * 2;
@@ -179,7 +181,7 @@
 
   (function buildBulbs() {
     const box = $('bulbs');
-    const count = 24;
+    const count = 28;
     for (let i = 0; i < count; i++) {
       const b = document.createElement('i');
       b.className = 'bulb';
@@ -333,6 +335,60 @@
     ctx.beginPath(); ctx.arc(0, h / 2 - u * .045, u * .018, 0, TAU); ctx.fill();
   }
 
+  // ---- fotos de los premios ----
+  PRIZES.forEach((p) => {
+    p.state = 'none';
+    if (!p.img) return;
+    p.state = 'loading';
+    const im = new Image();
+    im.decoding = 'async';
+    im.onload = () => { p.state = 'ok'; draw(hiIdx, hiDim); };
+    im.onerror = () => { p.state = 'err'; draw(hiIdx, hiDim); };
+    im.src = p.img;
+    p.image = im;
+  });
+
+  function drawBadge(ctx, p, r) {
+    // aro dorado
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = r * .28; ctx.shadowOffsetY = r * .1;
+    const g = ctx.createLinearGradient(-r, -r, r, r);
+    g.addColorStop(0, '#fff6c0'); g.addColorStop(.5, '#e8a935'); g.addColorStop(1, '#8a5a0c');
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fillStyle = g; ctx.fill();
+    ctx.restore();
+
+    const ri = r * .87;
+    ctx.save();
+    ctx.beginPath(); ctx.arc(0, 0, ri, 0, TAU); ctx.clip();
+    if (p.state === 'ok') {
+      const im = p.image, iw = im.naturalWidth, ih = im.naturalHeight;
+      const side = Math.min(iw, ih) / (p.zoom || 1);
+      const fx = (p.focus ? p.focus[0] : .5) * iw, fy = (p.focus ? p.focus[1] : .5) * ih;
+      const sx = Math.max(0, Math.min(iw - side, fx - side / 2));
+      const sy = Math.max(0, Math.min(ih - side, fy - side / 2));
+      ctx.fillStyle = '#fff'; ctx.fillRect(-ri, -ri, ri * 2, ri * 2);
+      ctx.drawImage(im, sx, sy, side, side, -ri, -ri, ri * 2, ri * 2);
+    } else {
+      ctx.fillStyle = p.state === 'loading' ? 'rgba(255,255,255,.25)' : '#fff6dd';
+      ctx.fillRect(-ri, -ri, ri * 2, ri * 2);
+      if (p.state !== 'loading') {
+        if (p.icon === 'tablet') drawTablet(ctx, ri * .9);
+        else {
+          ctx.font = `${ri * 1.15}px ${EMOJI}`;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(p.icon, 0, ri * .05);
+        }
+      }
+    }
+    ctx.restore();
+    // borde fino interior + brillo
+    ctx.beginPath(); ctx.arc(0, 0, ri, 0, TAU);
+    ctx.lineWidth = Math.max(1, r * .05); ctx.strokeStyle = 'rgba(90,50,0,.6)'; ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, ri * .93, Math.PI * 1.1, Math.PI * 1.6);
+    ctx.lineWidth = Math.max(1, r * .07); ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineCap = 'round'; ctx.stroke();
+    ctx.lineCap = 'butt';
+  }
+
   function draw(hi = -1, dim = 0) {
     if (!S) return;
     const ctx = wctx, s = S, c = s / 2, R = c - .5, segR = TAU / N;
@@ -367,29 +423,23 @@
       ctx.translate(c, c);
       ctx.rotate(-Math.PI / 2 + (i + .5) * segR);
 
-      // icono (cerca del borde)
+      // foto del premio (cerca del borde; "de pie" cuando la casilla queda arriba)
       ctx.save();
       ctx.translate(R * .835, 0);
       ctx.rotate(Math.PI / 2);
-      if (p.icon === 'tablet') drawTablet(ctx, R * .17);
-      else {
-        ctx.font = `${R * .17}px ${EMOJI}`;
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = R * .03; ctx.shadowOffsetY = R * .015;
-        ctx.fillText(p.icon, 0, 0);
-      }
+      drawBadge(ctx, p, R * .125);
       ctx.restore();
 
       // nombre + etiqueta de precio
-      let fs = R * .082;
-      const maxW = R * .46;
+      let fs = R * .084;
+      const maxW = R * .40;
       ctx.font = `700 ${fs}px ${FONT}`;
       const widest = Math.max(...p.lines.map((t) => ctx.measureText(t).width));
       if (widest > maxW) fs *= maxW / widest;
 
       const lineH = fs * 1.12, gap = fs * .42, tagH = fs * 1.5;
       const total = p.lines.length * lineH + gap + tagH;
-      const cx = R * .52;
+      const cx = R * .505;
       let y = -total / 2 + lineH / 2;
 
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -405,7 +455,7 @@
       ctx.font = `700 ${pf}px ${FONT}`;
       const holeR = tagH * .17, padX = pf * .55;
       let tw = ctx.measureText(p.price).width + padX * 2 + holeR * 2.4;
-      const maxTag = R * .5;
+      const maxTag = R * .42;
       if (tw > maxTag) { pf *= maxTag / tw; ctx.font = `700 ${pf}px ${FONT}`; tw = maxTag; }
       const tx = cx - tw / 2, ty = y - lineH / 2 + gap;
       ctx.save();
@@ -582,6 +632,22 @@
     banner.classList.remove('pop'); void banner.offsetWidth; banner.classList.add('pop');
   }
 
+  const heroEl = $('hero'), heroImg = $('heroImg'), heroPrice = $('heroPrice');
+  function showHero(idx) {
+    const p = PRIZES[idx];
+    if (!p.img || p.state !== 'ok') return;
+    heroImg.src = p.img;
+    heroImg.alt = p.lines.join(' ');
+    heroPrice.textContent = p.price;
+    heroEl.classList.remove('out'); void heroEl.offsetWidth; heroEl.classList.add('in');
+  }
+  async function hideHero() {
+    if (!heroEl.classList.contains('in')) return;
+    heroEl.classList.remove('in'); void heroEl.offsetWidth; heroEl.classList.add('out');
+    await wait(460);
+    heroEl.classList.remove('out');
+  }
+
   function wheelCenter() {
     const r = wrap.getBoundingClientRect();
     return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
@@ -605,11 +671,13 @@
     confetti.burst(c.x, c.y, 140, 700);
     highlight(FAKE);
     const fake = PRIZES[FAKE];
-    say(`¡¡${fake.lines.join(' ')}!! 🏎️💨`, `<span class="pill">${fake.price}</span>`);
-    await wait(2600);
+    showHero(FAKE);
+    say(`¡¡${fake.lines.join(' ')}!! 🏎️💨`, 'un auto de otro planeta 😎');
+    await wait(2900);
 
+    await hideHero();
     say('Jajaja… espera 👀', 'no tan rápido');
-    await wait(1300);
+    await wait(1100);
 
     // el dedito la mueve al de al lado
     setPhase('nudge');
@@ -722,6 +790,7 @@
   function reset() {
     confetti.rain(false);
     card.active = false;
+    heroEl.classList.remove('in', 'out');
     clearHighlight();
     nudgeEl.style.opacity = 0;
     pointer.style.transform = '';

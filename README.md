@@ -13,6 +13,8 @@ Termina con una tarjeta 3D giratoria y brillante.
 | `styles.css` | Todo el diseño y las animaciones                |
 | `app.js`     | La ruleta, el giro, el dedo, el confeti y los sonidos |
 | `fonts/`     | Tipografías (van incluidas, no se piden a Internet) |
+| `img/`       | Las fotos de cada premio (una por casilla)      |
+| `creditos.html` | Créditos y licencias de las fotos (enlace chiquito al final del regalo) |
 
 ## Cambiar nombre, premios o precios
 
@@ -31,6 +33,17 @@ const PRIZES = [
 - `fake: true` → donde cae la ruleta primero (el McLaren).
 - `real: true` → el premio de verdad. **Tiene que estar justo al lado del `fake`** en la lista.
 - `theme` → `green`, `red`, `cream` o `gold`.
+
+## Cambiar las fotos
+
+Cada premio en `PRIZES` tiene un campo `img` que apunta a una foto de la carpeta `img/`
+(por ejemplo `img/ipad.jpg`). Para cambiar una, reemplaza ese archivo por otra foto **cuadrada
+o casi cuadrada** con el sujeto al centro (sale dentro de un círculo). Si una foto no carga,
+la ruleta usa el emoji de `icon` como respaldo. La del McLaren también se muestra grande
+cuando la ruleta cae ahí, así que conviene que sea horizontal (3:2).
+
+Las fotos vienen de Wikimedia Commons con licencias libres (CC0, dominio público, CC BY y
+CC BY-SA). Si cambias una por otra con licencia que pida crédito, anótala en `creditos.html`.
 
 ## Probarlo en tu computadora
 
