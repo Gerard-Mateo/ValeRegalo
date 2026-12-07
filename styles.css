@@ -81,7 +81,7 @@ button { font: inherit; color: inherit; }
 /* ---------- luces colgantes ---------- */
 .lights {
   position: fixed;
-  top: 0; left: 0; right: 0;
+  top: env(safe-area-inset-top, 0px); left: 0; right: 0;
   height: 70px;
   z-index: 5;
   pointer-events: none;
@@ -123,7 +123,7 @@ button { font: inherit; color: inherit; }
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 58px 16px max(14px, env(safe-area-inset-bottom));
+  padding: calc(58px + env(safe-area-inset-top, 0px)) 16px max(14px, env(safe-area-inset-bottom));
 }
 @supports (height: 100dvh) { #app { height: 100dvh; } }
 
@@ -434,7 +434,7 @@ button { font: inherit; color: inherit; }
   align-items: center;
   justify-content: center;
   gap: 12px;
-  padding: 64px 18px max(18px, env(safe-area-inset-bottom));
+  padding: calc(64px + env(safe-area-inset-top, 0px)) 18px max(18px, env(safe-area-inset-bottom));
   opacity: 0;
   pointer-events: none;
   transition: opacity .8s .15s;
