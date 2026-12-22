@@ -85,12 +85,12 @@
 (() => {
   // [nombre, precio, foto] · el orden es el de la lista "Te puede tocar"
   const PRIZES = [
-    ['McLaren Senna', '$1,000,000', 'mclaren'], ['iPhone nuevo', '$1,199', 'iphone'], ['iPad', '$499', 'ipad'],
-    ['Sephora makeup', '$150', 'sephora'], ['Spotify Premium', '$144', 'spotify'], ['Ropa de Bershka', '$120', 'bershka'],
-    ['Sweet and Coffee', '$5', 'sweet'], ['Lápiz SquareNet', '$1', 'lapiz'], ['Un chicle', '$0.50', 'chicle'],
+    ['McLaren Senna', '$1,000,000', 'mclaren'], ['iPad', '$499', 'ipad'], ['Cartera Carolina Herrera', '$350', 'cartera'],
+    ['Spotify Premium', '$144', 'spotify'], ['Ropa de Bershka', '$120', 'bershka'], ['Makeup MAC', '$60', 'mac'],
+    ['Sweet and Coffee', '$5', 'sweet'], ['Lápiz SquareNet', '$1', 'lapiz'], ['Chicle Agogó', '$0.25', 'chicle'],
   ];
-  const FAKE = 0, REAL = 4;
-  const START = 47, STOP = 6, LENGTH = 52; // empieza al final y frena en el McLaren
+  const FAKE = 0, REAL = 3;
+  const START = 3, STOP = 45, LENGTH = 52;  // gira de derecha a izquierda y frena en el McLaren
   const $ = (id) => document.getElementById(id);
   const strip = $('strip'), button = $('open'), weed = $('weed'), reelBox = strip.parentElement;
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -117,8 +117,8 @@
       reel.push(...bag);
     }
     reel[STOP] = FAKE;
-    reel[STOP - 1] = REAL;               // el de verdad va justo al lado
-    for (const k of [STOP - 2, STOP + 1]) {
+    reel[STOP + 1] = REAL;               // el de verdad va justo al lado
+    for (const k of [STOP - 1, STOP + 2]) {
       while (reel[k] === FAKE || reel[k] === REAL) reel[k] = 1 + Math.floor(Math.random() * 3);
     }
     strip.replaceChildren(...reel.map((i) => tile(i, 'div')));
@@ -167,7 +167,7 @@
     busy = true;
     button.disabled = true;
     scrollTo({ top: 0, behavior: 'smooth' });
-    await slide(center(STOP) - 48, 7000, brake);   // en la orilla del McLaren, casi en el Spotify
+    await slide(center(STOP) + 48, 7000, brake);   // en la orilla del McLaren, casi en el Spotify
     $('note').textContent = '¡¿Un McLaren?!';
     await wait(2200);                          // silencio de película western
     $('note').textContent = '…';
@@ -175,11 +175,11 @@
     blowWeed();
     // el viento solo la empuja hacia adelante, nunca para atrás
     await wait(700);
-    await slide(center(STOP) - 51, 500, soft);      // primera ráfaga
+    await slide(center(STOP) + 51, 500, soft);      // primera ráfaga
     await wait(300);
-    await slide(center(STOP) - 54, 500, soft);      // ya casi en la orilla…
+    await slide(center(STOP) + 54, 500, soft);      // ya casi en la orilla…
     await wait(350);
-    await slide(center(STOP - 1), 1500, soft);      // …y cae en Spotify
+    await slide(center(STOP + 1), 1500, soft);      // …y cae en Spotify
     $('note').textContent = 'Este sí es tu regalo';
     await wait(1800);
     $('screen-case').hidden = true;
