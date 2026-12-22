@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Borrador · Ruleta</title>
+<meta name="claude:search" content="Plain structural draft of a mobile gift page. Tap a small prize wheel, it spins, stops, gets nudged one slot over, then shows a gift card. Black, white and grey wireframe look.">
+<style>
+  * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: system-ui, -apple-system, sans-serif; background: #fff; color: #111; -webkit-user-select: none; user-select: none; }
+  main { height: 100vh; height: 100dvh; max-width: 420px; margin: 0 auto; padding: 32px 24px; display: grid; grid-template-rows: auto 1fr auto; justify-items: center; text-align: center; }
+  [hidden] { display: none !important; }
+  header p { font-size: 14px; color: #777; }
+  h1 { font-size: 22px; font-weight: 600; margin-top: 4px; }
+
+  .wheel { --s: min(74vw, 42vh, 310px); width: var(--s); height: var(--s); position: relative; align-self: center; border: 0; background: none; cursor: pointer; }
+  #disc { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .pointer { position: absolute; top: -10px; left: 50%; margin-left: -10px; border: 10px solid transparent; border-top: 18px solid #111; border-bottom: 0; }
+  .hub { position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px; border-radius: 50%; background: #fff; border: 2px solid #111; display: grid; place-items: center; font-size: 28px; }
+  .hub span { animation: bounce 1.2s ease-in-out infinite; }
+  .busy .hub span { visibility: hidden; }
+  @keyframes bounce { 50% { transform: translateY(-7px); } }
+  #finger { position: absolute; top: 12%; left: 12%; font-size: 48px; opacity: 0; transition: transform .7s ease, opacity .25s; }
+
+  footer { min-height: 112px; }
+  #name { font-size: 24px; font-weight: 600; }
+  #price { font-size: 18px; color: #555; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  #note { font-size: 15px; color: #777; margin-top: 12px; min-height: 20px; }
+
+  .scene { align-self: center; perspective: 900px; }
+  .card { width: min(66vw, 260px); aspect-ratio: 5 / 7; border: 2px solid #111; border-radius: 16px; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; animation: flip 1.4s cubic-bezier(.2,.7,.2,1) both; }
+  .card img { width: 72px; filter: grayscale(1); }
+  .card b { font-size: 40px; }
+  @keyframes flip { from { transform: rotateY(540deg) scale(.6); } }
+  #again { font: inherit; background: none; border: 0; text-decoration: underline; color: #555; padding: 12px; }
+</style>
+</head>
+<body>
+
+<main id="screen-wheel">
+  <header><p>Para Vale</p><h1>Toca la ruleta</h1></header>
+  <button class="wheel" id="wheel" aria-label="Girar la ruleta">
+    <canvas id="disc"></canvas>
+    <i class="pointer"></i>
+    <span class="hub"><span>👆</span></span>
+    <span id="finger">👉</span>
+  </button>
+  <footer aria-live="polite"><div id="name"></div><div id="price"></div><div id="note"></div></footer>
+</main>
+
+<main id="screen-card" hidden>
+  <header><p>Feliz Navidad, Vale</p><h1>Te ganaste</h1></header>
+  <div class="scene">
+    <div class="card">
+      <img src="../img/spotify-logo.png" alt="">
+      <b>1 año</b>
+      <span>Spotify Premium</span>
+    </div>
+  </div>
+  <footer><button id="again">Volver a girar</button></footer>
+</main>
+
+<script>
+(() => {
+  // [nombre, precio, foto] en orden de las manecillas. Spotify va justo antes del McLaren.
+  const PRIZES = [
+    ['iPad', '$499', 'ipad'], ['Sephora makeup', '$150', 'sephora'], ['Un chicle', '$0.50', 'chicle'],
+    ['Spotify Premium, 1 año', '$144', 'spotify'], ['McLaren Senna', '$1,000,000', 'mclaren'],
+    ['iPhone nuevo', '$1,199', 'iphone'], ['Ropa de Bershka', '$120', 'bershka'],
+    ['Sweet and Coffee', '$5', 'sweet'], ['Lápiz SquareNet', '$1', 'lapiz'],
+  ];
+  const N = PRIZES.length, SEG = 360 / N, FAKE = 4, REAL = 3;
+  const $ = (id) => document.getElementById(id);
+  const wheel = $('wheel'), disc = $('disc'), finger = $('finger');
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  let angle = 0, busy = false;
+
+  const images = PRIZES.map((p) => { const im = new Image(); im.onload = draw; im.src = `../img/${p[2]}.jpg`; return im; });
+
+  function draw() {
+    const size = disc.offsetWidth, dpr = Math.min(devicePixelRatio || 1, 3);
+    if (!size) return;
+    disc.width = disc.height = size * dpr;
+    const c = disc.getContext('2d'), r = size / 2;
+    c.scale(dpr, dpr);
+    c.translate(r, r);
+    PRIZES.forEach((_, i) => {
+      c.save();
+      c.rotate((i + .5) * SEG * Math.PI / 180);       // la casilla apunta hacia arriba
+      const half = SEG / 2 * Math.PI / 180;
+      c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, r - 1, -Math.PI / 2 - half, -Math.PI / 2 + half); c.closePath();
+      c.fillStyle = i % 2 ? '#f1f1f1' : '#fff'; c.fill();
+      c.lineWidth = 1; c.strokeStyle = '#bbb'; c.stroke();
+      const im = images[i], pr = r * .19;
+      if (im.complete && im.naturalWidth) {
+        const s = Math.min(im.naturalWidth, im.naturalHeight);
+        c.translate(0, -r * .68);
+        c.beginPath(); c.arc(0, 0, pr, 0, Math.PI * 2); c.clip();
+        c.drawImage(im, (im.naturalWidth - s) / 2, (im.naturalHeight - s) / 2, s, s, -pr, -pr, pr * 2, pr * 2);
+      }
+      c.restore();
+    });
+    c.beginPath(); c.arc(0, 0, r - 1, 0, Math.PI * 2); c.lineWidth = 2; c.strokeStyle = '#111'; c.stroke();
+  }
+
+  function show(i) { $('name').textContent = PRIZES[i][0]; $('price').textContent = PRIZES[i][1]; }
+
+  function setAngle(a) {
+    angle = a;
+    disc.style.transform = `rotate(${a}deg)`;
+    show(Math.floor((((-a % 360) + 360) % 360) / SEG));   // lo que está bajo la flecha
+  }
+
+  function animate(to, ms) {
+    const from = angle, t0 = performance.now();
+    return new Promise((done) => {
+      const step = (now) => {
+        const p = Math.min(1, (now - t0) / ms);
+        setAngle(from + (to - from) * (1 - (1 - p) ** 3));
+        p < 1 ? requestAnimationFrame(step) : done();
+      };
+      requestAnimationFrame(step);
+    });
+  }
+
+  async function play() {
+    if (busy) return;
+    busy = true;
+    wheel.classList.add('busy');
+    await animate(360 * 5 - (FAKE + .5) * SEG, 5000);
+    $('note').textContent = '¡¿Un McLaren?!';
+    await wait(2000);
+    $('note').textContent = 'Jajaja… espera';
+    finger.style.opacity = 1;
+    await wait(700);
+    finger.style.transform = 'translateX(48px)';
+    await animate(angle + SEG, 700);
+    finger.style.opacity = 0;
+    $('note').textContent = 'Este sí es tu regalo';
+    await wait(1800);
+    $('screen-wheel').hidden = true;
+    $('screen-card').hidden = false;
+  }
+
+  function reset() {
+    busy = false;
+    wheel.classList.remove('busy');
+    finger.style.transform = '';
+    $('screen-card').hidden = true;
+    $('screen-wheel').hidden = false;
+    angle = 0; disc.style.transform = '';
+    $('name').textContent = $('price').textContent = $('note').textContent = '';
+    draw();
+  }
+
+  wheel.addEventListener('click', play);
+  $('again').addEventListener('click', reset);
+  addEventListener('resize', draw);
+  draw();
+})();
+</script>
+</body>
+</html>
