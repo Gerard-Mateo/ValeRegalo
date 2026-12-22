@@ -111,6 +111,7 @@
 </dialog>
 
 <script src="carta.js"></script>
+<script src="sonido.js"></script>
 <script>
 (() => {
   // [nombre, precio, foto] · el orden es el de la lista "Te puede tocar"
@@ -125,7 +126,7 @@
   const $ = (id) => document.getElementById(id);
   const strip = $('strip'), button = $('open'), weed = $('weed'), reelBox = strip.parentElement;
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-  let x = 0, reel = [], busy = false;
+  let x = 0, reel = [], busy = false, under = START;   // casilla que está bajo la línea
 
   const tile = (i, tag) => {
     const el = document.createElement(tag);
@@ -186,6 +187,7 @@
   function move(to) { x = to; strip.style.transform = `translateX(${-x}px)`; }
 
   function show(k) {
+    if (k !== under) { under = k; window.Sonido?.tick(); }   // un "tic" por cada cuadrito que pasa
     $('name').textContent = PRIZES[reel[k]][0];
     $('price').textContent = PRIZES[reel[k]][1];
   }
@@ -229,11 +231,15 @@
     if (busy) return;
     busy = true;
     button.disabled = true;
+    under = START;
+    window.Sonido?.unlock();
+    window.Sonido?.open();
     scrollTo({ top: 0, behavior: 'smooth' });
     await slide(center(STOP) + 48, 7000, brake);   // en la orilla del McLaren, casi en el Spotify
     await wait(2200);                          // silencio de película western
     reelBox.classList.add('windy');
     blowWeed();
+    window.Sonido?.wind();
     // el viento solo la empuja hacia adelante, nunca para atrás
     await wait(700);
     await slide(center(STOP) + 51, 500, soft);      // primera ráfaga
@@ -246,6 +252,7 @@
     $('screen-card').hidden = false;
     document.body.classList.add('dark');
     scrollTo(0, 0);
+    window.Sonido?.win();
     showCard();
   }
 
