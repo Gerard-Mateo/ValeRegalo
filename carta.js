@@ -1,4 +1,4 @@
-// La carta legendaria: vidrio esmerilado 3D, trazado por rayos en un shader (WebGL, sin librerías).
+// La carta de Spotify: vidrio esmerilado 3D, trazado por rayos en un shader (WebGL, sin librerías).
 // Cada píxel lanza un rayo: rebota en el vidrio (reflejo), lo atraviesa (refracción) y llega a las luces del fondo.
 window.Carta = (() => {
   const VERT = 'attribute vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }';
@@ -62,7 +62,7 @@ window.Carta = (() => {
     vec3 ro = vec3(0.0, 0.0, CAM), rd = normalize(vec3(q, 0.0) - ro);
     vec3 o = ro * uRot, d = rd * uRot;                      // el rayo visto desde la carta
 
-    // fondo + halo legendario alrededor de la carta
+    // fondo + halo de colores alrededor de la carta
     vec3 col = background(q, 0.035);
     float tz = -o.z / (abs(d.z) < 1e-4 ? 1e-4 : d.z);
     vec2 flatP = (o + d * tz).xy;
@@ -143,7 +143,7 @@ window.Carta = (() => {
       surf += studio(R) * (0.20 + 0.80 * fres) * (1.0 - 0.45 * ink.a);
       surf += studio(R) * (1.0 - face) * 0.55;              // canto pulido
 
-      // marco legendario
+      // marco de colores
       float edge = rect(p.xy);
       float line = smoothstep(0.022, 0.004, abs(edge + 0.038));
       vec3 frame = rainbow(atan(p.y, p.x) / 6.28318 + uTime * 0.12 + N.x * 0.8);
@@ -189,7 +189,7 @@ window.Carta = (() => {
     ['#ff8fc0', '#ffd27a', '#8dffb0', '#7fe0ff', '#c3a2ff'].forEach((col, i) => foil.addColorStop(i / 4, col));
     c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 18; c.shadowOffsetY = 6;
     c.letterSpacing = '10px';
-    text('LEGENDARIA', W / 2, 122, 46, foil);
+    text('¡BUENÍSIMO!', W / 2, 122, 50, foil);
     c.letterSpacing = '0px';
     logo(c, W / 2, 342, 148);
     text('1 año', W / 2, 688, 200);

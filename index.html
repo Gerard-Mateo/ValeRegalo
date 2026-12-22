@@ -21,9 +21,6 @@
   .r-rare { --frame: linear-gradient(160deg, #62b4ff, #1c62e0); --tint: #e3efff; }
   .r-epic { --frame: linear-gradient(160deg, #d27bff, #7417cf); --tint: #f3e5ff; }
   .r-champion { --frame: linear-gradient(160deg, #ffe680, #d69400); --tint: #fff2c4; }
-  .r-legend { --frame: linear-gradient(115deg, #ff5fa2, #ffb340, #4ff08c, #35d0ff, #a866ff, #ff5fa2); --tint: #fff; }
-  .item.r-legend { background-size: 300% 100%; animation: holo 2.4s linear infinite; box-shadow: 0 0 10px rgba(168,102,255,.55); }
-  @keyframes holo { to { background-position: 150% 0; } }
   #strip .item { flex: 0 0 112px; width: 112px; min-width: 0; height: 116px; overflow: hidden; }
   #strip img { height: 107px; aspect-ratio: auto; border-radius: 7px; }
   .marker { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; background: #111; }
@@ -105,7 +102,7 @@
   // [nombre, precio, foto, rareza]
   const PRIZES = [
     ['McLaren Senna', '$1,000,000', 'mclaren', 'champion'], ['iPad', '$499', 'ipad', 'epic'], ['Cartera Carolina Herrera', '$350', 'cartera', 'epic'],
-    ['Spotify Premium', '$144', 'spotify', 'legend'], ['Ropa de Bershka', '$120', 'bershka', 'rare'], ['Makeup MAC', '$60', 'mac', 'rare'],
+    ['Spotify Premium', '$144', 'spotify', 'rare'], ['Ropa de Bershka', '$120', 'bershka', 'rare'], ['Makeup MAC', '$60', 'mac', 'rare'],
     ['Sweet and Coffee', '$5', 'sweet', 'common'], ['Lápiz SquareNet', '$1', 'lapiz', 'common'], ['Chicle Agogó', '$0.25', 'chicle', 'common'],
   ];
   const FAKE = 0, REAL = 3;
