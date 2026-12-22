@@ -1,148 +1,208 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#082d22">
-  <title>🎄 Un regalo para ti</title>
-  <meta name="claude:search" content="Christmas gift page with an animated prize wheel. You tap the wheel, it spins and lands on a luxury car, then a finger nudges it one slot over to the real prize, a year of a music streaming subscription, revealed on a shiny rotating 3D gift card with confetti. Festive green, red and gold look with falling snow and string lights. Similar to a spin-the-wheel game or scratch-card reveal.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎁%3C/text%3E%3C/svg%3E">
-  <link rel="preload" href="fonts/Fredoka-700.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="preload" href="fonts/MountainsOfChristmas-700.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="styles.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caja de Navidad</title>
+<meta name="claude:search" content="Mobile Christmas gift page styled like a game case opening. See every possible prize, tap to open, a horizontal strip of photos scrolls and stops, gets nudged one slot over, then shows a gift card.">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: system-ui, -apple-system, sans-serif; background: #fff; color: #111; -webkit-user-select: none; user-select: none; }
+  main { max-width: 420px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; padding: 12px 0; display: flex; flex-direction: column; text-align: center; }
+  [hidden] { display: none !important; }
+  header p { font-size: 14px; color: #777; }
+  h1 { font-size: 22px; font-weight: 600; margin-top: 2px; }
+
+  .reel { position: relative; margin-top: 14px; height: 132px; overflow: hidden; border-block: 1px solid #111; }
+  #strip { display: flex; gap: 8px; padding-top: 8px; width: max-content; will-change: transform; }
+  .item { border: 1px solid #ddd; border-bottom: 4px solid #999; border-radius: 6px; background: #fff; }
+  .item img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 5px 5px 0 0; display: block; }
+  .item.top { border-bottom-color: #d4a017; }
+  #strip .item { flex: 0 0 112px; width: 112px; min-width: 0; height: 116px; overflow: hidden; }
+  #strip img { height: 111px; aspect-ratio: auto; }
+  .marker { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; background: #111; }
+  #weed { position: absolute; left: 0; bottom: 2px; width: 88px; height: 88px; visibility: hidden; filter: drop-shadow(0 0 2px #fff); }
+  #wind i { position: absolute; right: 100%; height: 3px; width: 90px; border-radius: 2px; background: linear-gradient(270deg, rgba(150,120,80,.95), transparent); opacity: 0; }
+  .windy #wind i { animation: gust .9s linear 3; }
+  #wind i:nth-child(1) { top: 18px; }
+  #wind i:nth-child(2) { top: 44px; width: 130px; animation-delay: .25s !important; }
+  #wind i:nth-child(3) { top: 70px; animation-delay: .1s !important; }
+  #wind i:nth-child(4) { top: 96px; width: 120px; animation-delay: .4s !important; }
+  #wind i:nth-child(5) { top: 116px; width: 60px; animation-delay: .55s !important; }
+  @keyframes gust { from { transform: translateX(0); opacity: 1; } to { transform: translateX(560px); opacity: 1; } }
+
+  .status { min-height: 84px; padding: 10px 24px 0; }
+  #name { font-size: 20px; font-weight: 600; min-height: 26px; }
+  #price { color: #555; font-variant-numeric: tabular-nums; min-height: 22px; }
+  #note { font-size: 14px; color: #777; min-height: 20px; }
+
+  #open { margin: 4px 24px 0; font: inherit; font-size: 18px; font-weight: 600; padding: 14px; border: 0; border-radius: 10px; background: #111; color: #fff; cursor: pointer; }
+  #open:disabled { background: #bbb; }
+
+  h2 { font-size: 13px; font-weight: 600; color: #777; margin: 14px 0 8px; }
+  #list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 24px; list-style: none; }
+  #list span { display: block; font-size: 12px; line-height: 1.25; padding: 4px 2px 0; }
+  #list small { display: block; font-size: 12px; color: #777; padding-bottom: 4px; }
+
+  #screen-card { align-items: center; justify-content: space-between; padding: 32px 24px; }
+  .scene { perspective: 900px; }
+  .card { width: min(66vw, 260px); aspect-ratio: 5 / 7; border: 2px solid #111; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; animation: flip 1.4s cubic-bezier(.2,.7,.2,1) both; }
+  .card img { width: 72px; filter: grayscale(1); }
+  .card b { font-size: 40px; }
+  @keyframes flip { from { transform: rotateY(540deg) scale(.6); } }
+  #again { font: inherit; background: none; border: 0; text-decoration: underline; color: #555; padding: 12px; }
+</style>
 </head>
 <body>
-  <div class="stars" id="stars" aria-hidden="true"></div>
-  <canvas id="snow" aria-hidden="true"></canvas>
 
-  <div class="lights" id="lights" aria-hidden="true"></div>
+<main id="screen-case">
+  <header><p>Para Vale</p><h1>Caja de Navidad</h1></header>
+  <div class="reel" aria-hidden="true">
+    <div id="strip"></div>
+    <i class="marker"></i>
+    <div id="wind"><i></i><i></i><i></i><i></i><i></i></div>
+    <svg id="weed" viewBox="-36 -36 72 72"><path fill="none" stroke="#8a6230" stroke-width="1.8" stroke-linecap="round" d="M8 17A20 14 14 1 1 -13 -18M5 25A28 22 15 0 1 -29 -3M20 23A27 22 101 0 1 -25 9M-1 16A17 13 146 0 1 -8 -17M9 -17A20 14 140 0 1 13 17M-23 -10A25 23 119 1 1 22 12M-20 9A24 16 147 0 1 15 -19M-20 2A20 12 131 0 1 15 -11M1 -26A21 18 142 0 1 19 5M19 -16A23 19 116 0 1 0 24M16 5A17 15 79 0 1 -14 -0M22 -2A24 21 5 1 1 -23 -14M-17 19A28 19 63 1 1 18 -24M15 -12A21 14 35 0 1 -18 14M17 -22A27 25 59 0 1 2 25M5 16A18 15 67 0 1 -20 -3M13 14A20 12 131 0 1 -13 -15M-16 -20A28 28 174 1 1 6 31M-25 18A26 15 17 0 1 6 -23M-26 7A29 23 137 0 1 -1 -33M-8 14A17 11 64 0 1 -8 -11M-27 -17A28 28 122 0 1 23 9M18 9A22 21 41 0 1 -18 13M5 24A23 22 135 1 1 12 -16M-9 -15A20 19 91 0 1 22 -8M-27 -8A26 24 49 1 1 18 14M-2 3Q19 -2 0 4M-14 1Q6 13 -18 -9M-18 14Q9 -20 21 20M7 5Q-15 -21 1 -19M-14 -11Q-21 -2 -3 15M1 6Q-0 7 -2 -10M22 22Q15 9 -8 -12M-9 -19Q12 -4 15 -5M20 15Q-22 -13 18 -1M21 -5Q-19 6 12 -10M-18 -7Q20 11 -17 -11M-18 -19Q13 -14 3 -2M-14 10Q-16 6 -17 -3M-13 -10Q21 13 -9 17M-13 -5Q16 6 -18 22M-13 -11Q12 -8 -9 -19M-18 4Q-11 4 -6 -2M20 -1Q3 16 -14 -15M18 14Q-11 -14 11 19M-13 20Q17 5 -3 -17M-20 20Q-12 9 -11 14M4 -9Q-14 10 -19 -12"/></svg>
+  </div>
+  <div class="status" aria-live="polite"><div id="name"></div><div id="price"></div><div id="note"></div></div>
+  <button id="open">Abrir caja</button>
+  <h2>Te puede tocar:</h2>
+  <ul id="list"></ul>
+</main>
 
-  <button class="mute" id="mute" type="button" aria-label="Silenciar o activar sonido">🔊</button>
+<main id="screen-card" hidden>
+  <header><p>Feliz Navidad, Vale</p><h1>Te ganaste</h1></header>
+  <div class="scene">
+    <div class="card">
+      <img src="img/spotify-logo.png" alt="">
+      <b>1 año</b>
+      <span>Spotify Premium</span>
+    </div>
+  </div>
+  <div><button id="again">Volver a abrir</button><br><a href="creditos.html" style="font-size:12px;color:#999">Créditos de las fotos</a></div>
+</main>
 
-  <main id="app" data-phase="intro">
-    <header class="title-block">
-      <p class="kicker" id="kicker">🎄 Para ti 🎄</p>
-      <h1 class="title">¡Feliz Navidad!</h1>
-      <p class="sub">Gira la ruleta y descubre tu regalo</p>
-    </header>
+<script>
+(() => {
+  // [nombre, precio, foto] · el orden es el de la lista "Te puede tocar"
+  const PRIZES = [
+    ['McLaren Senna', '$1,000,000', 'mclaren'], ['iPhone nuevo', '$1,199', 'iphone'], ['iPad', '$499', 'ipad'],
+    ['Sephora makeup', '$150', 'sephora'], ['Spotify Premium', '$144', 'spotify'], ['Ropa de Bershka', '$120', 'bershka'],
+    ['Sweet and Coffee', '$5', 'sweet'], ['Lápiz SquareNet', '$1', 'lapiz'], ['Un chicle', '$0.50', 'chicle'],
+  ];
+  const FAKE = 0, REAL = 4;
+  const START = 47, STOP = 6, LENGTH = 52; // empieza al final y frena en el McLaren
+  const $ = (id) => document.getElementById(id);
+  const strip = $('strip'), button = $('open'), weed = $('weed'), reelBox = strip.parentElement;
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  let x = 0, reel = [], busy = false;
 
-    <!-- ===== Ruleta ===== -->
-    <section class="stage" id="stage">
-      <div class="wheel-wrap" id="wheelWrap" role="button" tabindex="0" aria-label="Toca la ruleta para girarla">
-        <div class="bulbs" id="bulbs" aria-hidden="true"></div>
-        <div class="wheel-rot" id="wheelRot"><canvas id="wheel"></canvas></div>
-        <div class="gloss" aria-hidden="true"></div>
+  const tile = (i, tag) => {
+    const el = document.createElement(tag);
+    el.className = 'item' + (i === FAKE ? ' top' : '');
+    el.innerHTML = `<img src="img/${PRIZES[i][2]}.jpg" alt="">`;
+    return el;
+  };
 
-        <div class="pointer" id="pointer" aria-hidden="true">
-          <svg viewBox="0 0 100 120">
-            <defs>
-              <linearGradient id="pinG" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#fff6c0"/>
-                <stop offset=".5" stop-color="#f2c14e"/>
-                <stop offset="1" stop-color="#9a6410"/>
-              </linearGradient>
-              <radialGradient id="pinR" cx=".35" cy=".3" r=".8">
-                <stop offset="0" stop-color="#ff7d90"/>
-                <stop offset=".6" stop-color="#c8102e"/>
-                <stop offset="1" stop-color="#6e0819"/>
-              </radialGradient>
-            </defs>
-            <path d="M50 2 C82 2 98 24 98 46 C98 74 50 118 50 118 C50 118 2 74 2 46 C2 24 18 2 50 2 Z"
-                  fill="url(#pinG)" stroke="#6b3f08" stroke-width="3"/>
-            <circle cx="50" cy="44" r="19" fill="url(#pinR)" stroke="#6b3f08" stroke-width="2.5"/>
-            <ellipse cx="43" cy="36" rx="7" ry="4.5" fill="#fff" opacity=".55"/>
-          </svg>
-        </div>
+  PRIZES.forEach((p, i) => {
+    const li = tile(i, 'li');
+    li.insertAdjacentHTML('beforeend', `<span>${p[0]}</span><small>${p[1]}</small>`);
+    $('list').appendChild(li);
+  });
 
-        <div class="ripple r1" aria-hidden="true"></div>
-        <div class="ripple r2" aria-hidden="true"></div>
-        <div class="hub" aria-hidden="true"><span class="hub-gift">🎁</span></div>
-        <div class="finger" id="finger" aria-hidden="true">👆</div>
+  function build() {
+    reel = [];
+    while (reel.length < LENGTH) {
+      const bag = PRIZES.map((_, i) => i).sort(() => Math.random() - .5);
+      if (bag[0] === reel[reel.length - 1]) bag.reverse();
+      reel.push(...bag);
+    }
+    reel[STOP] = FAKE;
+    reel[STOP - 1] = REAL;               // el de verdad va justo al lado
+    for (const k of [STOP - 2, STOP + 1]) {
+      while (reel[k] === FAKE || reel[k] === REAL) reel[k] = 1 + Math.floor(Math.random() * 3);
+    }
+    strip.replaceChildren(...reel.map((i) => tile(i, 'div')));
+  }
 
-        <div class="nudge" id="nudge" aria-hidden="true">👉</div>
-        <div class="bup" id="bup" aria-hidden="true">¡bup!</div>
-        <div class="hero" id="hero" aria-hidden="true">
-          <img id="heroImg" alt="" decoding="async">
-          <div class="hero-price" id="heroPrice"></div>
-        </div>
-      </div>
+  // posición que deja la casilla k centrada bajo la línea (medida en la página, no calculada)
+  const center = (k) => strip.children[k].offsetLeft + strip.children[k].offsetWidth / 2 - strip.parentElement.clientWidth / 2;
 
-      <div class="banner pop" id="banner" aria-live="polite">
-        <div class="b-title" id="bTitle">Toca la ruleta</div>
-        <div class="b-sub" id="bSub">para ver qué te toca 🎁</div>
-      </div>
-    </section>
+  function move(to) { x = to; strip.style.transform = `translateX(${-x}px)`; }
 
-    <!-- ===== Revelación ===== -->
-    <section class="reveal" id="reveal" aria-live="polite">
-      <h2 class="won">¡Te ganaste!</h2>
+  function show(k) {
+    $('name').textContent = PRIZES[reel[k]][0];
+    $('price').textContent = PRIZES[reel[k]][1];
+  }
 
-      <div class="card-scene" id="scene" aria-label="Tarjeta de regalo. Arrástrala para girarla.">
-        <div class="card-glow" aria-hidden="true"></div>
-        <div class="card-shadow" id="cardShadow" aria-hidden="true"></div>
+  const brake = (p) => 1 - (1 - p) ** 4;                                  // frena poco a poco
+  const soft = (p) => p < .5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2; // arranca y frena suave
 
-        <div class="card" id="card">
-          <!-- las capas del canto se agregan por JS -->
-          <div class="face front">
-            <div class="card-top">
-              <div class="brand">
-                <img class="logo" src="img/spotify-logo.png" alt="" width="32" height="32">
-                <span>Spotify</span>
-              </div>
-              <span class="tag">PREMIUM</span>
-            </div>
+  function slide(to, ms, ease) {
+    const from = x, t0 = performance.now();
+    return new Promise((done) => {
+      const frame = (now) => {
+        const p = Math.max(0, Math.min(1, (now - t0) / ms));
+        move(from + (to - from) * ease(p));
+        show(Math.floor((x + strip.parentElement.clientWidth / 2 + 4) / (strip.children[1].offsetLeft - strip.children[0].offsetLeft)));
+        p < 1 ? requestAnimationFrame(frame) : done();
+      };
+      requestAnimationFrame(frame);
+    });
+  }
 
-            <div class="card-mid">
-              <div class="k">Tarjeta de regalo</div>
-              <div class="big">1 AÑO</div>
-              <div class="sm">de Spotify Premium</div>
-              <div class="sm2">música sin límites ni anuncios</div>
-              <div class="eq" id="eq" aria-hidden="true"></div>
-            </div>
+  // el tumbleweed cruza rodando y rebotando de izquierda a derecha
+  function blowWeed() {
+    const w = reelBox.clientWidth, frames = [];
+    for (let i = 0; i <= 40; i++) {
+      const p = i / 40;
+      const px = -90 + p * (w + 100);
+      const py = -Math.abs(Math.sin(p * Math.PI * 4)) * 34 * (1 - p * .4);
+      frames.push({ transform: `translate(${px}px, ${py}px) rotate(${p * 1100}deg)`, visibility: 'visible' });
+    }
+    weed.animate(frames, { duration: 2800, easing: 'linear' });
+  }
 
-            <div class="card-bottom">
-              <div class="chip" aria-hidden="true"></div>
-              <div class="who"><small>Para</small><b id="cardName">Ti</b></div>
-              <div class="val"><small>Valor</small><b id="cardValue">$144</b></div>
-            </div>
+  async function play() {
+    if (busy) return;
+    busy = true;
+    button.disabled = true;
+    scrollTo({ top: 0, behavior: 'smooth' });
+    await slide(center(STOP) - 48, 7000, brake);   // en la orilla del McLaren, casi en el Spotify
+    $('note').textContent = '¡¿Un McLaren?!';
+    await wait(2200);                          // silencio de película western
+    $('note').textContent = '…';
+    reelBox.classList.add('windy');
+    blowWeed();
+    // el viento solo la empuja hacia adelante, nunca para atrás
+    await wait(700);
+    await slide(center(STOP) - 51, 500, soft);      // primera ráfaga
+    await wait(300);
+    await slide(center(STOP) - 54, 500, soft);      // ya casi en la orilla…
+    await wait(350);
+    await slide(center(STOP - 1), 1500, soft);      // …y cae en Spotify
+    $('note').textContent = 'Este sí es tu regalo';
+    await wait(1800);
+    $('screen-case').hidden = true;
+    $('screen-card').hidden = false;
+    scrollTo(0, 0);
+  }
 
-            <div class="holo"></div>
-            <div class="glitter"></div>
-            <div class="sheen"></div>
-            <div class="sheen hard"></div>
-          </div>
+  function reset() {
+    busy = false;
+    button.disabled = false;
+    reelBox.classList.remove('windy');
+    $('screen-card').hidden = true;
+    $('screen-case').hidden = false;
+    $('name').textContent = $('price').textContent = $('note').textContent = '';
+    build();
+    move(center(START));
+  }
 
-          <div class="face back">
-            <div class="snow-pattern"></div>
-            <div class="ribbon-v"></div>
-            <div class="ribbon-h"></div>
-            <div class="bow">🎀</div>
-            <div class="msg t">Feliz</div>
-            <div class="msg b">Navidad</div>
-            <div class="glitter"></div>
-            <div class="sheen"></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="prize-text">
-        <p class="prize-title">Un año de <span class="gold">Spotify Premium</span> 🎧</p>
-        <p class="prize-msg" id="prizeMsg">Feliz Navidad ❤️</p>
-      </div>
-
-      <button class="btn" id="again" type="button">🔁 Volver a girar</button>
-      <a class="credits-link" href="creditos.html">Créditos de las fotos</a>
-    </section>
-  </main>
-
-  <canvas id="confetti" aria-hidden="true"></canvas>
-
-  <noscript>
-    <p style="position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#fff;font-family:sans-serif">
-      Necesitas activar JavaScript para ver tu regalo 🎁
-    </p>
-  </noscript>
-
-  <script src="app.js"></script>
+  button.addEventListener('click', play);
+  $('again').addEventListener('click', reset);
+  addEventListener('resize', () => { if (!busy) move(center(START)); });
+  reset();
+})();
+</script>
 </body>
 </html>
