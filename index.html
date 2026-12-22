@@ -22,19 +22,18 @@
   #strip img { height: 111px; aspect-ratio: auto; }
   .marker { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; background: #111; }
   #weed { position: absolute; left: 0; bottom: 2px; width: 88px; height: 88px; visibility: hidden; filter: drop-shadow(0 0 2px #fff); }
-  #wind i { position: absolute; right: 100%; height: 3px; width: 90px; border-radius: 2px; background: linear-gradient(270deg, rgba(150,120,80,.95), transparent); opacity: 0; }
+  #wind i { position: absolute; left: 100%; height: 3px; width: 90px; border-radius: 2px; background: linear-gradient(90deg, rgba(150,120,80,.95), transparent); opacity: 0; }
   .windy #wind i { animation: gust .9s linear 3; }
   #wind i:nth-child(1) { top: 18px; }
   #wind i:nth-child(2) { top: 44px; width: 130px; animation-delay: .25s !important; }
   #wind i:nth-child(3) { top: 70px; animation-delay: .1s !important; }
   #wind i:nth-child(4) { top: 96px; width: 120px; animation-delay: .4s !important; }
   #wind i:nth-child(5) { top: 116px; width: 60px; animation-delay: .55s !important; }
-  @keyframes gust { from { transform: translateX(0); opacity: 1; } to { transform: translateX(560px); opacity: 1; } }
+  @keyframes gust { from { transform: translateX(0); opacity: 1; } to { transform: translateX(-560px); opacity: 1; } }
 
-  .status { min-height: 84px; padding: 10px 24px 0; }
+  .status { min-height: 68px; padding: 10px 24px 0; }
   #name { font-size: 20px; font-weight: 600; min-height: 26px; }
   #price { color: #555; font-variant-numeric: tabular-nums; min-height: 22px; }
-  #note { font-size: 14px; color: #777; min-height: 20px; }
 
   #open { margin: 4px 24px 0; font: inherit; font-size: 18px; font-weight: 600; padding: 14px; border: 0; border-radius: 10px; background: #111; color: #fff; cursor: pointer; }
   #open:disabled { background: #bbb; }
@@ -63,7 +62,7 @@
     <div id="wind"><i></i><i></i><i></i><i></i><i></i></div>
     <svg id="weed" viewBox="-36 -36 72 72"><path fill="none" stroke="#8a6230" stroke-width="1.8" stroke-linecap="round" d="M8 17A20 14 14 1 1 -13 -18M5 25A28 22 15 0 1 -29 -3M20 23A27 22 101 0 1 -25 9M-1 16A17 13 146 0 1 -8 -17M9 -17A20 14 140 0 1 13 17M-23 -10A25 23 119 1 1 22 12M-20 9A24 16 147 0 1 15 -19M-20 2A20 12 131 0 1 15 -11M1 -26A21 18 142 0 1 19 5M19 -16A23 19 116 0 1 0 24M16 5A17 15 79 0 1 -14 -0M22 -2A24 21 5 1 1 -23 -14M-17 19A28 19 63 1 1 18 -24M15 -12A21 14 35 0 1 -18 14M17 -22A27 25 59 0 1 2 25M5 16A18 15 67 0 1 -20 -3M13 14A20 12 131 0 1 -13 -15M-16 -20A28 28 174 1 1 6 31M-25 18A26 15 17 0 1 6 -23M-26 7A29 23 137 0 1 -1 -33M-8 14A17 11 64 0 1 -8 -11M-27 -17A28 28 122 0 1 23 9M18 9A22 21 41 0 1 -18 13M5 24A23 22 135 1 1 12 -16M-9 -15A20 19 91 0 1 22 -8M-27 -8A26 24 49 1 1 18 14M-2 3Q19 -2 0 4M-14 1Q6 13 -18 -9M-18 14Q9 -20 21 20M7 5Q-15 -21 1 -19M-14 -11Q-21 -2 -3 15M1 6Q-0 7 -2 -10M22 22Q15 9 -8 -12M-9 -19Q12 -4 15 -5M20 15Q-22 -13 18 -1M21 -5Q-19 6 12 -10M-18 -7Q20 11 -17 -11M-18 -19Q13 -14 3 -2M-14 10Q-16 6 -17 -3M-13 -10Q21 13 -9 17M-13 -5Q16 6 -18 22M-13 -11Q12 -8 -9 -19M-18 4Q-11 4 -6 -2M20 -1Q3 16 -14 -15M18 14Q-11 -14 11 19M-13 20Q17 5 -3 -17M-20 20Q-12 9 -11 14M4 -9Q-14 10 -19 -12"/></svg>
   </div>
-  <div class="status" aria-live="polite"><div id="name"></div><div id="price"></div><div id="note"></div></div>
+  <div class="status" aria-live="polite"><div id="name"></div><div id="price"></div></div>
   <button id="open">Abrir caja</button>
   <h2>Te puede tocar:</h2>
   <ul id="list"></ul>
@@ -150,14 +149,14 @@
     });
   }
 
-  // el tumbleweed cruza rodando y rebotando de izquierda a derecha
+  // el tumbleweed cruza rodando y rebotando de derecha a izquierda
   function blowWeed() {
     const w = reelBox.clientWidth, frames = [];
     for (let i = 0; i <= 40; i++) {
       const p = i / 40;
-      const px = -90 + p * (w + 100);
+      const px = w + 10 - p * (w + 100);
       const py = -Math.abs(Math.sin(p * Math.PI * 4)) * 34 * (1 - p * .4);
-      frames.push({ transform: `translate(${px}px, ${py}px) rotate(${p * 1100}deg)`, visibility: 'visible' });
+      frames.push({ transform: `translate(${px}px, ${py}px) rotate(${-p * 1100}deg)`, visibility: 'visible' });
     }
     weed.animate(frames, { duration: 2800, easing: 'linear' });
   }
@@ -168,9 +167,7 @@
     button.disabled = true;
     scrollTo({ top: 0, behavior: 'smooth' });
     await slide(center(STOP) + 48, 7000, brake);   // en la orilla del McLaren, casi en el Spotify
-    $('note').textContent = '¡¿Un McLaren?!';
     await wait(2200);                          // silencio de película western
-    $('note').textContent = '…';
     reelBox.classList.add('windy');
     blowWeed();
     // el viento solo la empuja hacia adelante, nunca para atrás
@@ -180,7 +177,6 @@
     await slide(center(STOP) + 54, 500, soft);      // ya casi en la orilla…
     await wait(350);
     await slide(center(STOP + 1), 1500, soft);      // …y cae en Spotify
-    $('note').textContent = 'Este sí es tu regalo';
     await wait(1800);
     $('screen-case').hidden = true;
     $('screen-card').hidden = false;
@@ -193,7 +189,7 @@
     reelBox.classList.remove('windy');
     $('screen-card').hidden = true;
     $('screen-case').hidden = false;
-    $('name').textContent = $('price').textContent = $('note').textContent = '';
+    $('name').textContent = $('price').textContent = '';
     build();
     move(center(START));
   }
