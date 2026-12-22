@@ -43,12 +43,23 @@
 
   h2 { font-size: 13px; font-weight: 600; color: #777; margin: 14px 0 8px; }
   #list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; padding: 0 24px; list-style: none; }
-  #list li { display: flex; flex-direction: column; }
+  #list li { display: flex; }
+  #list button { width: 100%; display: flex; flex-direction: column; border: 0; font: inherit; color: inherit; text-align: center; cursor: pointer; }
   #list img { aspect-ratio: 5 / 3; }
   #list img[src$="cartera.jpg"], #list img[src$="sweet.jpg"] { object-position: center 25%; }
-  #list .tag { flex: 1; background: var(--tint); border-radius: 0 0 7px 7px; padding: 3px 0 2px; }
+  #list .tag { display: block; flex: 1; background: var(--tint); border-radius: 0 0 7px 7px; padding: 3px 0 2px; }
   #list span { display: block; font-size: 11.5px; line-height: 1.2; }
   #list small { display: block; font-size: 11.5px; color: #5c6270; }
+
+  /* premio en grande */
+  #zoom { margin: auto; border: 0; background: none; max-width: 94vw; max-height: 94vh; max-height: 94dvh; overflow: visible; color: #111; text-align: center; cursor: pointer; outline: 0; }
+  #zoom::backdrop { background: rgba(5,7,13,.86); }
+  #zoom .item { padding: 5px 5px 8px; border-radius: 18px; }
+  #zoom img { width: auto; height: auto; aspect-ratio: auto; max-width: min(86vw, 372px); max-height: 60vh; max-height: 60dvh; margin: 0 auto; border-radius: 13px 13px 0 0; }
+  #zoom .tag { display: block; background: var(--tint); border-radius: 0 0 13px 13px; padding: 10px; width: 0; min-width: 100%; }
+  #zoom b { display: block; font-size: 20px; }
+  #zoom small { display: block; font-size: 16px; color: #5c6270; }
+  #close { display: block; margin: 0 0 10px auto; width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(255,255,255,.16); color: #fff; font-size: 18px; cursor: pointer; }
 
   body.dark { background: #05070d; }
   #screen-card { position: relative; max-width: none; align-items: center; justify-content: space-between; padding: 28px 24px; color: #fff; touch-action: none; }
@@ -63,7 +74,6 @@
   .card b { font-size: 44px; }
   .gl .card { opacity: 0; }
   #again { font: inherit; background: none; border: 0; text-decoration: underline; color: rgba(255,255,255,.8); padding: 12px; }
-  #screen-card a { font-size: 12px; color: rgba(255,255,255,.45); }
 </style>
 </head>
 <body>
@@ -92,8 +102,13 @@
       <span>Spotify Premium</span>
     </div>
   </div>
-  <div><button id="again">Volver a abrir</button><br><a href="creditos.html">Créditos de las fotos</a></div>
+  <button id="again">Volver a abrir</button>
 </main>
+
+<dialog id="zoom" aria-labelledby="zoom-name">
+  <button id="close" aria-label="Cerrar">✕</button>
+  <div class="item"><img alt=""><span class="tag"><b id="zoom-name"></b><small></small></span></div>
+</dialog>
 
 <script src="carta.js"></script>
 <script>
@@ -119,11 +134,36 @@
     return el;
   };
 
+  const zoom = $('zoom'), big = zoom.querySelector('img'), frame = zoom.querySelector('.item');
+
+  // toca un premio de la lista y se ve en grande, saliendo desde su cuadrito
+  async function enlarge(i, from) {
+    if (busy || zoom.open) return;
+    const [name, price, photo, rarity] = PRIZES[i];
+    big.src = `img/full/${photo}.jpg`;
+    big.alt = name;
+    await big.decode().catch(() => {});
+    if (busy || zoom.open) return;
+    frame.className = `item r-${rarity}`;
+    $('zoom-name').textContent = name;
+    zoom.querySelector('small').textContent = price;
+    zoom.showModal();
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const a = from.getBoundingClientRect(), b = frame.getBoundingClientRect();
+    const dx = a.left + a.width / 2 - b.left - b.width / 2, dy = a.top + a.height / 2 - b.top - b.height / 2;
+    frame.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${a.width / b.width})` }, { transform: 'none' }],
+      { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  }
+  zoom.addEventListener('click', () => zoom.close());   // tocar en cualquier parte lo cierra
+
   PRIZES.forEach((p, i) => {
-    const li = tile(i, 'li');
-    li.insertAdjacentHTML('beforeend', `<div class="tag"><span>${p[0]}</span><small>${p[1]}</small></div>`);
+    const li = document.createElement('li'), b = tile(i, 'button');
+    b.insertAdjacentHTML('beforeend', `<span class="tag"><span>${p[0]}</span><small>${p[1]}</small></span>`);
+    b.addEventListener('click', () => enlarge(i, b));
+    li.appendChild(b);
     $('list').appendChild(li);
   });
+  addEventListener('load', () => PRIZES.forEach((p) => { new Image().src = `img/full/${p[2]}.jpg`; }));
 
   function build() {
     reel = [];
