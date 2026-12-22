@@ -4,6 +4,7 @@ Ella ve los premios posibles, toca **Abrir caja**, la tira frena en la orilla de
 pasa un tumbleweed, el viento la empuja y cae en **1 año de Spotify Premium**.
 
 - `index.html`: toda la página (diseño y lógica). Los premios y precios están en `PRIZES`.
+- `carta.js`: la carta legendaria (vidrio 3D con trazado de rayos en WebGL; se puede girar con el dedo).
 - `img/`: las fotos.
 - `creditos.html` y `fonts/`: créditos de las fotos (las licencias los piden).
 

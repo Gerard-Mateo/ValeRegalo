@@ -15,11 +15,17 @@
 
   .reel { position: relative; margin-top: 14px; height: 132px; overflow: hidden; border-block: 1px solid #111; }
   #strip { display: flex; gap: 8px; padding-top: 8px; width: max-content; will-change: transform; }
-  .item { border: 1px solid #ddd; border-bottom: 4px solid #999; border-radius: 6px; background: #fff; }
-  .item img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 5px 5px 0 0; display: block; }
-  .item.top { border-bottom-color: #d4a017; }
+  /* marcos de rareza, al estilo Clash Royale */
+  .item { --frame: #99a3b1; --tint: #eceef2; background: var(--frame); border-radius: 10px; padding: 3px 3px 6px; }
+  .item img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 7px 7px 0 0; display: block; background: #fff; }
+  .r-rare { --frame: linear-gradient(160deg, #62b4ff, #1c62e0); --tint: #e3efff; }
+  .r-epic { --frame: linear-gradient(160deg, #d27bff, #7417cf); --tint: #f3e5ff; }
+  .r-champion { --frame: linear-gradient(160deg, #ffe680, #d69400); --tint: #fff2c4; }
+  .r-legend { --frame: linear-gradient(115deg, #ff5fa2, #ffb340, #4ff08c, #35d0ff, #a866ff, #ff5fa2); --tint: #fff; }
+  .item.r-legend { background-size: 300% 100%; animation: holo 2.4s linear infinite; box-shadow: 0 0 10px rgba(168,102,255,.55); }
+  @keyframes holo { to { background-position: 150% 0; } }
   #strip .item { flex: 0 0 112px; width: 112px; min-width: 0; height: 116px; overflow: hidden; }
-  #strip img { height: 111px; aspect-ratio: auto; }
+  #strip img { height: 107px; aspect-ratio: auto; border-radius: 7px; }
   .marker { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; background: #111; }
   #weed { position: absolute; left: 0; bottom: 2px; width: 88px; height: 88px; visibility: hidden; filter: drop-shadow(0 0 2px #fff); }
   #wind i { position: absolute; left: 100%; height: 3px; width: 90px; border-radius: 2px; background: linear-gradient(90deg, rgba(150,120,80,.95), transparent); opacity: 0; }
@@ -39,17 +45,28 @@
   #open:disabled { background: #bbb; }
 
   h2 { font-size: 13px; font-weight: 600; color: #777; margin: 14px 0 8px; }
-  #list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 24px; list-style: none; }
-  #list span { display: block; font-size: 12px; line-height: 1.25; padding: 4px 2px 0; }
-  #list small { display: block; font-size: 12px; color: #777; padding-bottom: 4px; }
+  #list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; padding: 0 24px; list-style: none; }
+  #list li { display: flex; flex-direction: column; }
+  #list img { aspect-ratio: 5 / 3; }
+  #list img[src$="cartera.jpg"], #list img[src$="sweet.jpg"] { object-position: center 25%; }
+  #list .tag { flex: 1; background: var(--tint); border-radius: 0 0 7px 7px; padding: 3px 0 2px; }
+  #list span { display: block; font-size: 11.5px; line-height: 1.2; }
+  #list small { display: block; font-size: 11.5px; color: #5c6270; }
 
-  #screen-card { align-items: center; justify-content: space-between; padding: 32px 24px; }
-  .scene { perspective: 900px; }
-  .card { width: min(66vw, 260px); aspect-ratio: 5 / 7; border: 2px solid #111; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; animation: flip 1.4s cubic-bezier(.2,.7,.2,1) both; }
-  .card img { width: 72px; filter: grayscale(1); }
-  .card b { font-size: 40px; }
-  @keyframes flip { from { transform: rotateY(540deg) scale(.6); } }
-  #again { font: inherit; background: none; border: 0; text-decoration: underline; color: #555; padding: 12px; }
+  body.dark { background: #05070d; }
+  #screen-card { position: relative; max-width: none; align-items: center; justify-content: space-between; padding: 28px 24px; color: #fff; touch-action: none; }
+  #screen-card > :not(canvas) { position: relative; z-index: 1; }
+  #screen-card header p { color: rgba(255,255,255,.65); }
+  #sky { position: fixed; inset: 0; width: 100%; height: 100%; display: none; }
+  .gl #sky { display: block; }
+  .scene { width: min(68vw, 270px, 42vh); aspect-ratio: 5 / 7; }
+  /* carta simple por si el celular no tiene WebGL (y para lectores de pantalla) */
+  .card { width: 100%; height: 100%; border-radius: 22px; border: 1px solid rgba(255,255,255,.35); background: linear-gradient(150deg, rgba(255,255,255,.2), rgba(255,255,255,.05)); box-shadow: 0 0 40px rgba(168,102,255,.35); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+  .card img { width: 96px; }
+  .card b { font-size: 44px; }
+  .gl .card { opacity: 0; }
+  #again { font: inherit; background: none; border: 0; text-decoration: underline; color: rgba(255,255,255,.8); padding: 12px; }
+  #screen-card a { font-size: 12px; color: rgba(255,255,255,.45); }
 </style>
 </head>
 <body>
@@ -69,6 +86,7 @@
 </main>
 
 <main id="screen-card" hidden>
+  <canvas id="sky" aria-hidden="true"></canvas>
   <header><p>Feliz Navidad, Vale</p><h1>Te ganaste</h1></header>
   <div class="scene">
     <div class="card">
@@ -77,16 +95,18 @@
       <span>Spotify Premium</span>
     </div>
   </div>
-  <div><button id="again">Volver a abrir</button><br><a href="creditos.html" style="font-size:12px;color:#999">Créditos de las fotos</a></div>
+  <div><button id="again">Volver a abrir</button><br><a href="creditos.html">Créditos de las fotos</a></div>
 </main>
 
+<script src="carta.js"></script>
 <script>
 (() => {
   // [nombre, precio, foto] · el orden es el de la lista "Te puede tocar"
+  // [nombre, precio, foto, rareza]
   const PRIZES = [
-    ['McLaren Senna', '$1,000,000', 'mclaren'], ['iPad', '$499', 'ipad'], ['Cartera Carolina Herrera', '$350', 'cartera'],
-    ['Spotify Premium', '$144', 'spotify'], ['Ropa de Bershka', '$120', 'bershka'], ['Makeup MAC', '$60', 'mac'],
-    ['Sweet and Coffee', '$5', 'sweet'], ['Lápiz SquareNet', '$1', 'lapiz'], ['Chicle Agogó', '$0.25', 'chicle'],
+    ['McLaren Senna', '$1,000,000', 'mclaren', 'champion'], ['iPad', '$499', 'ipad', 'epic'], ['Cartera Carolina Herrera', '$350', 'cartera', 'epic'],
+    ['Spotify Premium', '$144', 'spotify', 'legend'], ['Ropa de Bershka', '$120', 'bershka', 'rare'], ['Makeup MAC', '$60', 'mac', 'rare'],
+    ['Sweet and Coffee', '$5', 'sweet', 'common'], ['Lápiz SquareNet', '$1', 'lapiz', 'common'], ['Chicle Agogó', '$0.25', 'chicle', 'common'],
   ];
   const FAKE = 0, REAL = 3;
   const START = 3, STOP = 45, LENGTH = 52;  // gira de derecha a izquierda y frena en el McLaren
@@ -97,14 +117,14 @@
 
   const tile = (i, tag) => {
     const el = document.createElement(tag);
-    el.className = 'item' + (i === FAKE ? ' top' : '');
+    el.className = `item r-${PRIZES[i][3]}`;
     el.innerHTML = `<img src="img/${PRIZES[i][2]}.jpg" alt="">`;
     return el;
   };
 
   PRIZES.forEach((p, i) => {
     const li = tile(i, 'li');
-    li.insertAdjacentHTML('beforeend', `<span>${p[0]}</span><small>${p[1]}</small>`);
+    li.insertAdjacentHTML('beforeend', `<div class="tag"><span>${p[0]}</span><small>${p[1]}</small></div>`);
     $('list').appendChild(li);
   });
 
@@ -161,6 +181,13 @@
     weed.animate(frames, { duration: 2800, easing: 'linear' });
   }
 
+  async function showCard() {
+    const area = $('screen-card');
+    area.classList.add('gl');
+    const ok = await window.Carta?.start($('sky'), area.querySelector('.scene'), area);
+    if (ok === false && !area.hidden) area.classList.remove('gl');   // sin WebGL: carta simple
+  }
+
   async function play() {
     if (busy) return;
     busy = true;
@@ -180,7 +207,9 @@
     await wait(1800);
     $('screen-case').hidden = true;
     $('screen-card').hidden = false;
+    document.body.classList.add('dark');
     scrollTo(0, 0);
+    showCard();
   }
 
   function reset() {
@@ -188,6 +217,8 @@
     button.disabled = false;
     reelBox.classList.remove('windy');
     $('screen-card').hidden = true;
+    window.Carta?.stop();
+    document.body.classList.remove('dark');
     $('screen-case').hidden = false;
     $('name').textContent = $('price').textContent = '';
     build();
@@ -198,6 +229,7 @@
   $('again').addEventListener('click', reset);
   addEventListener('resize', () => { if (!busy) move(center(START)); });
   reset();
+  window.Carta?.prepare($('sky'));   // compila el shader antes, para que la carta salga al instante
 })();
 </script>
 </body>
