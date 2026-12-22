@@ -61,7 +61,7 @@
     <div id="strip"></div>
     <i class="marker"></i>
     <div id="wind"><i></i><i></i><i></i><i></i><i></i></div>
-    <svg id="weed" viewBox="-36 -36 72 72"><path fill="none" stroke="#8a6230" stroke-width="2.6" stroke-linecap="round" d="M8 17A20 14 14 1 1 -13 -18M5 25A28 22 15 0 1 -29 -3M20 23A27 22 101 0 1 -25 9M-1 16A17 13 146 0 1 -8 -17M9 -17A20 14 140 0 1 13 17M-23 -10A25 23 119 1 1 22 12M-20 9A24 16 147 0 1 15 -19M-20 2A20 12 131 0 1 15 -11M1 -26A21 18 142 0 1 19 5M19 -16A23 19 116 0 1 0 24M16 5A17 15 79 0 1 -14 -0M22 -2A24 21 5 1 1 -23 -14M-17 19A28 19 63 1 1 18 -24M15 -12A21 14 35 0 1 -18 14M17 -22A27 25 59 0 1 2 25M5 16A18 15 67 0 1 -20 -3M13 14A20 12 131 0 1 -13 -15M-16 -20A28 28 174 1 1 6 31M-25 18A26 15 17 0 1 6 -23M-26 7A29 23 137 0 1 -1 -33M-8 14A17 11 64 0 1 -8 -11M-27 -17A28 28 122 0 1 23 9M18 9A22 21 41 0 1 -18 13M5 24A23 22 135 1 1 12 -16M-9 -15A20 19 91 0 1 22 -8M-27 -8A26 24 49 1 1 18 14"/></svg>
+    <svg id="weed" viewBox="-36 -36 72 72"><path fill="none" stroke="#8a6230" stroke-width="1.8" stroke-linecap="round" d="M8 17A20 14 14 1 1 -13 -18M5 25A28 22 15 0 1 -29 -3M20 23A27 22 101 0 1 -25 9M-1 16A17 13 146 0 1 -8 -17M9 -17A20 14 140 0 1 13 17M-23 -10A25 23 119 1 1 22 12M-20 9A24 16 147 0 1 15 -19M-20 2A20 12 131 0 1 15 -11M1 -26A21 18 142 0 1 19 5M19 -16A23 19 116 0 1 0 24M16 5A17 15 79 0 1 -14 -0M22 -2A24 21 5 1 1 -23 -14M-17 19A28 19 63 1 1 18 -24M15 -12A21 14 35 0 1 -18 14M17 -22A27 25 59 0 1 2 25M5 16A18 15 67 0 1 -20 -3M13 14A20 12 131 0 1 -13 -15M-16 -20A28 28 174 1 1 6 31M-25 18A26 15 17 0 1 6 -23M-26 7A29 23 137 0 1 -1 -33M-8 14A17 11 64 0 1 -8 -11M-27 -17A28 28 122 0 1 23 9M18 9A22 21 41 0 1 -18 13M5 24A23 22 135 1 1 12 -16M-9 -15A20 19 91 0 1 22 -8M-27 -8A26 24 49 1 1 18 14M-2 3Q19 -2 0 4M-14 1Q6 13 -18 -9M-18 14Q9 -20 21 20M7 5Q-15 -21 1 -19M-14 -11Q-21 -2 -3 15M1 6Q-0 7 -2 -10M22 22Q15 9 -8 -12M-9 -19Q12 -4 15 -5M20 15Q-22 -13 18 -1M21 -5Q-19 6 12 -10M-18 -7Q20 11 -17 -11M-18 -19Q13 -14 3 -2M-14 10Q-16 6 -17 -3M-13 -10Q21 13 -9 17M-13 -5Q16 6 -18 22M-13 -11Q12 -8 -9 -19M-18 4Q-11 4 -6 -2M20 -1Q3 16 -14 -15M18 14Q-11 -14 11 19M-13 20Q17 5 -3 -17M-20 20Q-12 9 -11 14M4 -9Q-14 10 -19 -12"/></svg>
   </div>
   <div class="status" aria-live="polite"><div id="name"></div><div id="price"></div><div id="note"></div></div>
   <button id="open">Abrir caja</button>
@@ -135,12 +135,15 @@
     $('price').textContent = PRIZES[reel[k]][1];
   }
 
-  function slide(to, ms, power) {
+  const brake = (p) => 1 - (1 - p) ** 4;                                  // frena poco a poco
+  const soft = (p) => p < .5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2; // arranca y frena suave
+
+  function slide(to, ms, ease) {
     const from = x, t0 = performance.now();
     return new Promise((done) => {
       const frame = (now) => {
-        const p = Math.min(1, (now - t0) / ms);
-        move(from + (to - from) * (1 - (1 - p) ** power));
+        const p = Math.max(0, Math.min(1, (now - t0) / ms));
+        move(from + (to - from) * ease(p));
         show(Math.floor((x + strip.parentElement.clientWidth / 2 + 4) / STEP));
         p < 1 ? requestAnimationFrame(frame) : done();
       };
@@ -165,16 +168,19 @@
     busy = true;
     button.disabled = true;
     scrollTo({ top: 0, behavior: 'smooth' });
-    await slide(center(STOP) + 53, 7000, 4);   // en el McLaren, a punto de pasar al Spotify
+    await slide(center(STOP) + 44, 7000, brake);   // todavía en el McLaren, cerca de la orilla
     $('note').textContent = '¡¿Un McLaren?!';
     await wait(2200);                          // silencio de película western
     $('note').textContent = '…';
     reelBox.classList.add('windy');
     blowWeed();
-    await wait(1100);
-    await slide(center(STOP) + 46, 250, 2);    // el viento la hace tambalear
-    await slide(center(STOP) + 56, 450, 2);
-    await slide(center(STOP + 1), 800, 3);     // ¡pum!
+    // el viento solo la empuja hacia adelante, nunca para atrás
+    await wait(700);
+    await slide(center(STOP) + 49, 500, soft);      // primera ráfaga
+    await wait(300);
+    await slide(center(STOP) + 54, 500, soft);      // ya casi en la orilla…
+    await wait(350);
+    await slide(center(STOP + 1), 1500, soft);      // …y cae en Spotify
     $('note').textContent = 'Este sí es tu regalo';
     await wait(1800);
     $('screen-case').hidden = true;
